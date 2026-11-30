@@ -15,3 +15,11 @@ Reserva de progreso: se actualiza mientras trabajo.
 
 ## Reserva técnica
 - Código de la app en src/fitpro (body.ts, coach.ts, medals.ts, reminders.ts, data.ts listos). Falta App.tsx + estilos extra + ruta /.
+
+## Pedido nuevo (30 nov): Entrenamiento Pro
+- [ ] Revisar fitproia-web-main_5.zip (lo que hizo Claude Code)
+- [ ] Rutinas personalizadas (ejercicios, series, reps, peso) + descanso con sonido/vibración
+- [ ] Récords personales por ejercicio, gráfico de peso (recharts), historial (fecha, duración, calorías), 1RM
+- [ ] Animaciones al subir de nivel / completar misión; barras de peso y cintura más modernas
+- [ ] Coach que cambia de tono según tu progreso
+- [ ] Script de Python para Termux con los cambios
