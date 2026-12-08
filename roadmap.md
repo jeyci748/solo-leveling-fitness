@@ -35,3 +35,10 @@ Reserva de progreso: se actualiza mientras trabajo.
 
 ## Reserva (8 dic, 21:21)
 - El script terminó correctamente en `~/fitproia-web` y creó la copia de seguridad. Jey Ci está mirando la vista previa de Lovable; debe abrir la copia del teléfono con `npm run dev` y `http://localhost:8080`. Los cambios de Termux no se sincronizan solos con Lovable.
+
+## Reserva (8 dic, 21:26)
+- Jey Ci confirma que no se aplicó ningún cambio tras ejecutar el instalador. Diagnóstico en curso: comprobar si el proyecto Vite de Termux sigue cargando `src/App.jsx` mientras el instalador actualizó `src/fitpro` y `src/routes/index.tsx`. Corregir el instalador y probarlo sobre una copia del ZIP original antes de entregarlo.
+- Causa confirmada: el proyecto Vite original carga `src/main.jsx` -> `src/App.jsx`; el instalador v1 solo actualizó `src/fitpro` y `src/routes/index.tsx`, por lo que la pantalla antigua seguía activa. Además faltaba incluir `public/anime`.
+- Corrección v2: incluye toda la app, las 17 imágenes y `sw.js`; detecta `src/main.jsx`/`main.tsx` y conecta `src/fitpro/App`, o actualiza la ruta en TanStack Start.
+- Verificación: aplicado sobre el ZIP Vite original y sobre el ZIP TanStack; `npm run build` correcto en Vite. Playwright comprobó inicio nuevo, 10 imágenes cargadas, Registro con sobrepeso/peso ideal, modo mujer, racha de 3 días y calendario menstrual, sin errores de consola.
+- Entregable: `/mnt/documents/fitpro_actualizar_v2.py`.
