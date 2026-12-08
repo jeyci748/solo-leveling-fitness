@@ -32,3 +32,6 @@ Reserva de progreso: se actualiza mientras trabajo.
 
 ## Reserva (8 dic, 21:17)
 - Jey Ci en Termux: su carpeta del proyecto es `~/fitproia-web` (no `fitproia-web-main`). El `cp` falló por eso. Ya le pasé los comandos con el nombre correcto y la alternativa `~/storage/shared/Download`.
+
+## Reserva (8 dic, 21:21)
+- El script terminó correctamente en `~/fitproia-web` y creó la copia de seguridad. Jey Ci está mirando la vista previa de Lovable; debe abrir la copia del teléfono con `npm run dev` y `http://localhost:8080`. Los cambios de Termux no se sincronizan solos con Lovable.
