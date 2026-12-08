@@ -29,3 +29,6 @@ Reserva de progreso: se actualiza mientras trabajo.
 - [ ] Racha: se pierde tras 3 días sin ejercicio
 - [ ] Calendario menstrual en Rachas (modo mujer)
 - [ ] Script Python para Termux con todo
+
+## Reserva (8 dic, 21:17)
+- Jey Ci en Termux: su carpeta del proyecto es `~/fitproia-web` (no `fitproia-web-main`). El `cp` falló por eso. Ya le pasé los comandos con el nombre correcto y la alternativa `~/storage/shared/Download`.
