@@ -1,5 +1,6 @@
 // @ts-nocheck
 import { EX, setValue } from './lifts';
+import { nextStreak } from '../streak';
 
 // Convierte la sesión activa en historial, XP, racha y récords
 export function finishSession(user, ses, best) {
@@ -12,7 +13,7 @@ export function finishSession(user, ses, best) {
   const xp = sets * 12 + prs * 40 + Math.round(vol / 200);
   const muscles = { ...(user.muscles || {}) }; items.forEach((it) => { muscles[EX[it.ex].m] = Date.now(); });
   const t = new Date().toDateString(), y = new Date(Date.now() - 864e5).toDateString();
-  const streak = user.lastDay === t ? user.streak : user.lastDay === y ? (user.streak || 0) + 1 : 1;
+  const streak = nextStreak(user.lastDay, user.streak);
   const s = user.stats || {};
   return {
     msg: `[SISTEMA] Mazmorra completada · +${xp} EXP${prs ? ` · ${prs} ${prs === 1 ? 'récord' : 'récords'}` : ''}`,

@@ -13,7 +13,8 @@ import { Backup } from './arise/Backup';
 import { missionRoutine } from './arise/Quest';
 import { hu } from './arise/hunter';
 import { weightStatus, bmiMarker, waistStatus, waistMarker, weeksToIdeal, WAIST_LIMITS } from './body';
-import { COACH, coachOf, applyCoach, pushLine, restLine } from './coach';
+import { COACH, coachOf, applyCoach, pushLine, restLine, startLine, suggestCoach } from './coach';
+import { nextStreak, liveStreak, daysLeft, cycleInfo } from './streak';
 import { medalState, nextStreakMedal, TIERS } from './medals';
 import { DAYS, defaultReminders, setupNotifications, notify, dueReminders, downloadICS } from './reminders';
 
@@ -206,7 +207,7 @@ function Player({ routine: base, settings, onExit, onFinish }) {
           <ol style={{ fontSize: '16px', lineHeight: 1.8, paddingLeft: '20px' }}>{ex.steps?.map((s, i) => (<li key={i} style={{ marginBottom: '10px', color: 'var(--text)' }}>{s}</li>))}</ol>
         </div>
         <p className="note">{c.desc}</p>
-        <button className="btn-primary" style={{ marginTop: '10px', padding: '20px' }} onClick={() => { setPreparing(false); setRunning(true); vibrate(50); }}>¡LISTO, EMPEZAR!</button>
+        <button className="btn-primary" style={{ marginTop: '10px', padding: '20px' }} onClick={() => { setPreparing(false); setRunning(true); vibrate(50); speak(startLine(settings), settings); }}>¡LISTO, EMPEZAR!</button>
       </div>
     );
   }
@@ -231,7 +232,23 @@ function Player({ routine: base, settings, onExit, onFinish }) {
 
 const MEDAL_ICON = { flame: Flame, swords: Swords, scroll: ScrollText, clock: Clock, trophy: Trophy };
 
-function Streak({ user, onStart }) {
+function Cycle({ user, update }) {
+  const cy = { start: '', len: 28, period: 5, ...(user.cycle || {}) }; const set = (p) => update({ cycle: { ...cy, ...p } });
+  const info = cycleInfo(cy.start, cy.len, cy.period);
+  const now = new Date(); const y = now.getFullYear(), m = now.getMonth(); const first = (new Date(y, m, 1).getDay() + 6) % 7; const nd = new Date(y, m + 1, 0).getDate();
+  const trained = new Set((user.history || []).map((h) => new Date(h.ts).toDateString()));
+  return (
+    <SysWin title="CALENDARIO MENSTRUAL">
+      <div className="grid3"><label className="field"><span>Inicio último periodo</span><input className="input neu-in" type="date" value={cy.start} onChange={(e) => set({ start: e.target.value })} /></label><label className="field"><span>Ciclo (días)</span><input className="input neu-in" type="number" value={cy.len} onChange={(e) => set({ len: Number(e.target.value) || 28 })} /></label><label className="field"><span>Periodo (días)</span><input className="input neu-in" type="number" value={cy.period} onChange={(e) => set({ period: Number(e.target.value) || 5 })} /></label></div>
+      {info ? <p className="sys-txt">Día <b>{info.day}</b> · <b>{info.label}</b>. {info.tip}</p> : <p className="sys-txt">Pon la fecha de inicio de tu último periodo.</p>}
+      <div className="cal">{['L','M','X','J','V','S','D'].map((d) => <small key={d}>{d}</small>)}{Array.from({ length: first }, (_, i) => <i key={'e' + i} />)}
+        {Array.from({ length: nd }, (_, i) => { const d = new Date(y, m, i + 1); const ph = cycleInfo(cy.start, cy.len, cy.period, d)?.phase; return <i key={i} className={`cd ${ph || ''} ${trained.has(d.toDateString()) ? 'tr' : ''} ${i + 1 === now.getDate() ? 'hoy' : ''}`}>{i + 1}</i>; })}</div>
+      <p className="cal-l"><span className="cd menstruacion" /> Periodo <span className="cd fertil" /> Fértil <span className="cd tr" /> Entrenaste</p>
+    </SysWin>
+  );
+}
+
+function Streak({ user, update, onStart }) {
   const days = ['L', 'M', 'X', 'J', 'V', 'S', 'D'];
   const done = new Set((user.history || []).filter((h) => h.ts > Date.now() - 7 * 864e5).map((h) => (new Date(h.ts).getDay() + 6) % 7));
   const groups = medalState(user); const next = nextStreakMedal(user);
@@ -245,10 +262,13 @@ function Streak({ user, onStart }) {
           <div><p className="streak-num">{user.streak || 0}</p><p className="streak-lbl">{user.streak === 1 ? 'día seguido' : 'días seguidos'} · récord {user.best || 0}</p></div>
         </div>
         <div className="week">{days.map((d, i) => <div key={d} className={`day ${done.has(i) ? 'done neu-in' : 'neu'}`}>{d}</div>)}</div>
+        {user.streak > 0 && <p className="sys-txt center">{daysLeft(user.lastDay) === 3 ? '✔ Hoy ya entrenaste.' : `⚠ Te quedan ${daysLeft(user.lastDay)} día(s) para entrenar antes de perder la racha.`}</p>}
+        <p className="sys-txt center">Si pasas 3 días sin entrenar, la racha se pierde.</p>
         {next && <div className="next-m"><div className="row"><small>Próxima medalla: <b>{next.name}</b></small><small>{next.value}/{next.goal} días</small></div><div className="sys-bar"><i style={{ width: `${next.pct * 100}%` }} /></div></div>}
         <p className="sys-txt center">Medallas y trofeos: <b>{earned}/{total}</b></p>
       </SysWin>
       <button className="btn-primary" onClick={onStart}>EMPEZAR ENTRENAMIENTO</button>
+      {user.sex === 'mujer' && <Cycle user={user} update={update} />}
       {groups.map((g) => { const GI = MEDAL_ICON[g.icon] || Trophy; return (
         <section key={g.id} className="md-group">
           <div className="md-head"><GI size={16} /><b>{g.title}</b><span>{g.earned}/{g.items.length}</span></div>
@@ -372,6 +392,7 @@ function Mine({ user, update, setSex, settings, setSettings, onReset, toast }) {
         <span style={{ marginTop: 6 }}>Dureza del coach</span>
         <div className="chips">{Object.values(COACH).map((k) => <button key={k.id} className={`chip ${c.id === k.id ? 'on' : ''}`} onClick={() => setSettings({ ...settings, coach: k.id })}>{k.name}</button>)}</div>
         <p className="muted">{c.desc}</p>
+        {suggestCoach(user) !== c.id && <p className="note">Según tu progreso, el coach recomienda: <b>{COACH[suggestCoach(user)].name}</b>.</p>}
       </div>
       <div className="card neu setting col">
         <span>Meta semanal (días a entrenar)</span>
@@ -404,7 +425,8 @@ export default function App() {
   const [fired, setFired] = usePersist('fp.fired', {});
   const [routine, setRoutine] = useState(null); const [playing, setPlaying] = useState(false); const [toast, setToast] = useState('');
 
-  const user = { ...newUser('Yo', 'hombre'), ...(users[active] || {}) };
+  const user0 = { ...newUser('Yo', 'hombre'), ...(users[active] || {}) };
+  const user = { ...user0, streak: liveStreak(user0.lastDay, user0.streak) };
   const update = (patch) => setUsers((all) => ({ ...all, [active]: { ...newUser('Yo', 'hombre'), ...(all[active] || {}), ...patch } }));
   const setSex = (sex) => { update({ sex, goal: sex === 'mujer' ? 'perder' : user.goal, zones: user.zones?.length ? user.zones : ['cintura', 'piernas'] }); vibrate(10); };
 
@@ -431,7 +453,7 @@ export default function App() {
 
   const finish = () => {
     const t = today(), y = new Date(Date.now() - 864e5).toDateString();
-    const streak = user.lastDay === t ? user.streak : user.lastDay === y ? user.streak + 1 : 1;
+    const streak = nextStreak(user.lastDay, user0.streak);
     const muscles = { ...(user.muscles || {}) }; routine.muscles.forEach((m) => { muscles[m] = Date.now(); });
     const r = applyCoach(routine, settings); const mins = routineMinutes(r); const gained = mins * 10 + 50;
     const patch = { xp: (user.xp || 0) + gained, streak, best: Math.max(user.best || 0, streak), lastDay: t, muscles, stats: { kcal: (user.stats?.kcal || 0) + routine.kcal, minutes: (user.stats?.minutes || 0) + mins, exercises: (user.stats?.exercises || 0) + (routine.exercises.length * routine.rounds) }, history: [...(user.history || []), { ts: Date.now(), title: routine.title, kcal: routine.kcal }].slice(-200) };
@@ -448,7 +470,7 @@ export default function App() {
   let view;
   if (routine && playing) view = <Player routine={routine} settings={settings} onExit={() => setPlaying(false)} onFinish={finish} />;
   else if (routine) view = <Detail routine={routine} settings={settings} onBack={() => setRoutine(null)} onStart={() => setPlaying(true)} />;
-  else if (tab === 'streak') view = <Streak user={user} onStart={() => setRoutine(todayRoutine(user))} />;
+  else if (tab === 'streak') view = <Streak user={user} update={update} onStart={() => setRoutine(todayRoutine(user))} />;
   else if (tab === 'system') view = <Status user={user} update={update} settings={settings} onStreak={() => setTab('streak')} onMission={(items) => setRoutine(missionRoutine(items, user))} />;
   else if (tab === 'gym') view = <Gym user={user} update={update} toast={showToast} />;
   else if (tab === 'rank') view = <Symmetry user={user} update={update} onReport={() => setTab('report')} />;

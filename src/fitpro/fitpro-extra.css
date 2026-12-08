@@ -78,3 +78,11 @@
 .rem .btn-ghost { display: inline-flex; align-items: center; gap: 6px; }
 .rem-n { line-height: 1.5; }
 .sys .week { justify-content: center; } .streak-top .flame { width: 52px; height: 52px; }
+/* Calendario menstrual */
+.cal { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; margin-top: 10px; text-align: center; }
+.cal small { font-size: 10px; color: var(--sys-txt); }
+.cal i { font-style: normal; font-size: 12px; padding: 7px 0; border-radius: 6px; color: var(--sys-txt); }
+.cd.menstruacion { background: rgba(239,68,68,.35); color: #fff; } .cd.fertil { background: rgba(167,139,250,.3); color: #fff; }
+.cd.tr { box-shadow: inset 0 0 0 2px var(--gold-1); } .cd.hoy { font-weight: 800; color: var(--gold-1); outline: 1px dashed var(--gold-1); }
+.cal-l { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; font-size: 11px; color: var(--sys-txt); margin-top: 8px; }
+.cal-l .cd { width: 12px; height: 12px; border-radius: 3px; display: inline-block; }

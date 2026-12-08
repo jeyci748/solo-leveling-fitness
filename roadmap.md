@@ -23,3 +23,9 @@ Reserva de progreso: se actualiza mientras trabajo.
 - [ ] Animaciones al subir de nivel / completar misión; barras de peso y cintura más modernas
 - [ ] Coach que cambia de tono según tu progreso
 - [ ] Script de Python para Termux con los cambios
+
+## Pedido nuevo (8 dic)
+- [ ] Coach con muchísimos más diálogos
+- [ ] Racha: se pierde tras 3 días sin ejercicio
+- [ ] Calendario menstrual en Rachas (modo mujer)
+- [ ] Script Python para Termux con todo
